@@ -1,13 +1,121 @@
 <html>
+  <head>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.0/papaparse.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.1/moment.min.js"></script>
 
-<head>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.0/papaparse.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.1/moment.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-moment"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom"></script>
 
+    <script>
+      GAMES_DIR = "../games";
+      META_FILE = "game_meta.csv";
 
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-moment"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom"></script>
+      function generateRainbowColors(count) {
+        const hueStep = 300 / count;
+        const colors = [];
 
-</head>
+        for (let i = 0; i < count; i++) {
+          const hue = i * hueStep;
+          const color = `hsl(${hue}, 70%, 50%)`; // You can adjust saturation and lightness as needed
+          colors.push(color);
+        }
+
+        return colors;
+      }
+
+      async function fetchGamesData() {
+        const response = await fetch(`${GAMES_DIR}/${META_FILE}`);
+
+        const data = await response.text();
+        const result = Papa.parse(data, {
+          header: true,
+          skipEmptyLines: true,
+        });
+
+        return Object.fromEntries(
+          result.data.map((row) => [row["Game ID"], row.Title]),
+        );
+      }
+      async function getGameHistory(gameId) {
+        const response = await fetch(`${GAMES_DIR}/${gameId}.csv`);
+        const csv = await response.text();
+        const result = Papa.parse(csv, { header: true, skipEmptyLines: true });
+        if (result.errors.length) throw new Error(result.errors[0].message);
+        return result.data;
+      }
+
+      async function createDataset(gameId, title) {
+        const history = await getGameHistory(gameId);
+        return {
+          label: title,
+          data: history.map(function (dateRank) {
+            return [Date.parse(dateRank.Date), dateRank.Rank];
+          }),
+        };
+      }
+
+      async function getDatasets() {
+        const gamesList = await fetchGamesData();
+
+        const games = Object.entries(gamesList).map((game) => {
+          return createDataset(game[0], game[1]);
+        });
+
+        return Promise.all(games);
+      }
+
+      function drawChart(gameDataSets) {
+
+        console.log(gameDataSets);
+
+        const ctx = document.getElementById("myChart");
+        // Generate a rainbow of colors using HSL
+        var colors = generateRainbowColors(gameDataSets.length);
+
+        window.myChart = new Chart(ctx, {
+          type: "line",
+          data: {
+            datasets: gameDataSets,
+          },
+          options: {
+            scales: {
+                x: {
+                type: "time",
+                time: {
+                    tooltipFormat: "YYYY-MM-DD",
+                    unit: "month",
+                },
+                title: {
+                    display: true,
+                    text: "Timestamp",
+                },
+                adapter: "moment",
+                min: null, // Let Chart.js determine the minimum value
+                max: null, // Let Chart.js determine the maximum value,
+                skipNull: true,
+                },
+                y: {
+                skipNull: true,
+                reverse: true,
+
+                beginAtZero: false,
+                suggestedMin: 60,
+                suggestedMax: 170,
+                },
+            },
+        }
+        });
+      }
+
+      let datasets = getDatasets()
+        .then((datasets) => drawChart(datasets))
+        .catch((error) => console.error("Error loading games:", error));
+    </script>
+  </head>
+  <body>
+    <div>
+      <canvas id="myChart"></canvas>
+    </div>
+  </body>
 </html>
