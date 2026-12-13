@@ -47,8 +47,12 @@
 
       async function createDataset(gameId, title) {
         const history = await getGameHistory(gameId);
+        if (history.at(-1).Rank > 100) {
+            console.log(`${title} is no longer in the top 100`);
+        }
         return {
           label: title,
+          pointRadius: 1,
           data: history.map(function (dateRank) {
             return [Date.parse(dateRank.Date), dateRank.Rank];
           }),
@@ -66,8 +70,6 @@
       }
 
       function drawChart(gameDataSets) {
-
-        console.log(gameDataSets);
 
         const ctx = document.getElementById("myChart");
         // Generate a rainbow of colors using HSL
@@ -101,7 +103,7 @@
 
                 beginAtZero: false,
                 suggestedMin: 60,
-                suggestedMax: 170,
+                max: 170,
                 },
             },
         }
@@ -109,7 +111,15 @@
       }
 
       let datasets = getDatasets()
-        .then((datasets) => drawChart(datasets))
+        .then(datasets => {
+        const fallenGames = datasets.filter(dataset => {
+            const lastPoint = dataset.data.at(-1);
+            const lastRank = lastPoint?.[1];
+            return lastRank > 100;
+        });
+
+        drawChart(fallenGames);
+        })
         .catch((error) => console.error("Error loading games:", error));
     </script>
   </head>
