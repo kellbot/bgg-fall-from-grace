@@ -94,17 +94,23 @@
         // Generate a rainbow of colors using HSL
         var colors = generateRainbowColors(gameDataSets.length);
         // sort by current rank
-        // gameDataSets.sort((a, b) => {
-        //   const rankA = a.data.at(-1)[1];
-        //   const rankB = b.data.at(-1)[1];
-        //   return rankA - rankB;
-        // });
-        // sort by first top 100 rank
         gameDataSets.sort((a, b) => {
-          const rankA = a.data.at(0)[1];
-          const rankB = b.data.at(0)[1];
+          const rankA = a.data.at(-1)[1];
+          const rankB = b.data.at(-1)[1];
           return rankA - rankB;
         });
+        // sort by first top 100 rank
+        // gameDataSets.sort((a, b) => {
+        //   const rankA = a.data.at(0)[1];
+        //   const rankB = b.data.at(0)[1];
+        //   return rankA - rankB;
+        // });
+        // sort by delta
+        // gameDataSets.sort((a, b) => {
+        //   const deltaA = a.delta;
+        //   const deltaB = b.delta;
+        //   return deltaA - deltaB;
+        // });
         // Apply colors to dataset configurations
         gameDataSets.forEach((dataset, index) => {
             dataset.borderColor = colors[index];
