@@ -1,5 +1,9 @@
 <html>
   <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Board Game Rankings: Fall from Grace</title>
+    <link rel="stylesheet" href="./frontend/styles.css" />
+
     <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.0/papaparse.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.1/moment.min.js"></script>
 
@@ -50,12 +54,27 @@
         if (history.at(-1).Rank > 100) {
             console.log(`${title} is no longer in the top 100`);
         }
+
+        const allRanks = history.map(dateRank => Number(dateRank.Rank));
+        const bestRank = Math.min(...allRanks);
+        const currentRank = allRanks[allRanks.length - 1];
+        const delta = currentRank - bestRank;
+
         return {
           label: title,
-          pointRadius: 1,
+          pointRadius: 0,
+          pointHitRadius: 10,
+          borderWidth: 4,
+          tension: 0.1,
           data: history.map(function (dateRank) {
             return [Date.parse(dateRank.Date), dateRank.Rank];
           }),
+          // These aren't part of ChartJS they're just for my own use
+          bestRank: bestRank,
+          currentRank: currentRank,
+          delta: delta
+        
+          
         };
       }
 
@@ -74,10 +93,16 @@
         const ctx = document.getElementById("myChart");
         // Generate a rainbow of colors using HSL
         var colors = generateRainbowColors(gameDataSets.length);
-        // sort by rank
+        // sort by current rank
+        // gameDataSets.sort((a, b) => {
+        //   const rankA = a.data.at(-1)[1];
+        //   const rankB = b.data.at(-1)[1];
+        //   return rankA - rankB;
+        // });
+        // sort by first top 100 rank
         gameDataSets.sort((a, b) => {
-          const rankA = a.data.at(-1)[1];
-          const rankB = b.data.at(-1)[1];
+          const rankA = a.data.at(0)[1];
+          const rankB = b.data.at(0)[1];
           return rankA - rankB;
         });
         // Apply colors to dataset configurations
@@ -92,6 +117,24 @@
             datasets: gameDataSets,
           },
           options: {
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                position: 'bottom', // 'top' | 'left' | 'bottom' | 'right' | 'chartArea'
+                align: 'start',    // 'start' | 'center' | 'end'
+                onHover: (event, item, legend) => {
+                  const dataset = legend.chart.data.datasets[item.datasetIndex];
+                  const tooltip = document.getElementById("legend-tooltip");
+                  tooltip.textContent = `${dataset.label}\nBest rank: ${dataset.bestRank}\nCurrent rank: ${dataset.currentRank}`;
+                  tooltip.hidden = false;
+                  tooltip.style.left = `${Math.max(0, Math.min(event.native.clientX + 12, window.innerWidth - tooltip.offsetWidth))}px`;
+                  tooltip.style.top = `${Math.max(0, Math.min(event.native.clientY + 12, window.innerHeight - tooltip.offsetHeight))}px`;
+                },
+                onLeave: () => {
+                  document.getElementById("legend-tooltip").hidden = true;
+                },
+              },
+            },
             scales: {
                 x: {
                 type: "time",
@@ -135,8 +178,15 @@
     </script>
   </head>
   <body>
-    <div>
-      <canvas id="myChart"></canvas>
-    </div>
+    <main class="page">
+      <header class="page-header">
+        <h1>Board Game Rankings: Fall from Grace</h1>
+        <p>Ranking histories of games that have fallen out of the top 100.</p>
+      </header>
+      <section class="chart-card" aria-label="Board game ranking history">
+        <canvas id="myChart"></canvas>
+        <div id="legend-tooltip" class="legend-card" role="tooltip" hidden></div>
+      </section>
+    </main>
   </body>
 </html>

@@ -1,0 +1,65 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #f3f5f8;
+  color: #202a3a;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+.page {
+  width: min(100% - 2rem, 1600px);
+  
+  height: min(100% - 4rem,1000px);
+  margin: 2rem auto;
+}
+
+.page-header {
+  margin-bottom: 1.5rem;
+}
+
+.page-header h1 {
+  margin: 0 0 0.5rem;
+  font-size: clamp(1.6rem, 4vw, 2.5rem);
+  line-height: 1.2;
+}
+
+.page-header p {
+  margin: 0;
+  color: #526174;
+}
+
+.chart-card {
+  padding: 1.25rem;
+  background: #fff;
+  border: 1px solid #dce2e9;
+  border-radius: 0.75rem;
+  box-shadow: 0 4px 16px rgba(32, 42, 58, 0.06);
+  height: min(100% - 5rem, 900px);
+}
+
+.legend-card {
+  position: fixed;
+  z-index: 1;
+  max-width: min(20rem, 100vw);
+  padding: 0.75rem;
+  background: #202a3a;
+  color: #fff;
+  border-radius: 0.5rem;
+  box-shadow: 0 4px 16px rgba(32, 42, 58, 0.2);
+  pointer-events: none;
+  white-space: pre-line;
+}
+
+@media (max-width: 600px) {
+  .page {
+    margin: 1rem auto;
+  }
+
+  .chart-card {
+    padding: 0.75rem;
+  }
+}
