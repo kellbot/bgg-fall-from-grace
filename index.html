@@ -74,6 +74,17 @@
         const ctx = document.getElementById("myChart");
         // Generate a rainbow of colors using HSL
         var colors = generateRainbowColors(gameDataSets.length);
+        // sort by rank
+        gameDataSets.sort((a, b) => {
+          const rankA = a.data.at(-1)[1];
+          const rankB = b.data.at(-1)[1];
+          return rankA - rankB;
+        });
+        // Apply colors to dataset configurations
+        gameDataSets.forEach((dataset, index) => {
+            dataset.borderColor = colors[index];
+            dataset.backgroundColor = colors[index]; // If you want to set background color as well
+        });
 
         window.myChart = new Chart(ctx, {
           type: "line",
@@ -103,7 +114,7 @@
 
                 beginAtZero: false,
                 suggestedMin: 60,
-                max: 170,
+                max: 250,
                 },
             },
         }
