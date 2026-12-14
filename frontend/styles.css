@@ -18,6 +18,11 @@ body {
 }
 
 .page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
   margin-bottom: 1.5rem;
 }
 
@@ -30,6 +35,22 @@ body {
 .page-header p {
   margin: 0;
   color: #526174;
+}
+
+.chart-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.chart-controls select {
+  padding: 0.4rem 0.6rem;
+  border: 1px solid #aeb9c6;
+  border-radius: 0.375rem;
+  background: #fff;
+  color: inherit;
+  font: inherit;
 }
 
 .chart-card {

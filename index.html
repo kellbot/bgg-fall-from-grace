@@ -88,34 +88,36 @@
         return Promise.all(games);
       }
 
-      function drawChart(gameDataSets) {
+      function sortDatasets(gameDataSets, sortBy) {
+        if (sortBy == "delta") {
+          gameDataSets.sort((a, b) => {
+            return a.delta - b.delta;
+          });
+        } else if (sortBy == "firstTop") {
+          gameDataSets.sort((a, b) => {
+            const rankA = a.data.at(0)[1];
+            const rankB = b.data.at(0)[1];
+            return rankA - rankB;
+          });
+        } else {
+          gameDataSets.sort((a, b) => {
+            const rankA = a.data.at(-1)[1];
+            const rankB = b.data.at(-1)[1];
+            return rankA - rankB;
+          });
+        }
 
-        const ctx = document.getElementById("myChart");
-        // Generate a rainbow of colors using HSL
-        var colors = generateRainbowColors(gameDataSets.length);
-        // sort by current rank
-        gameDataSets.sort((a, b) => {
-          const rankA = a.data.at(-1)[1];
-          const rankB = b.data.at(-1)[1];
-          return rankA - rankB;
-        });
-        // sort by first top 100 rank
-        // gameDataSets.sort((a, b) => {
-        //   const rankA = a.data.at(0)[1];
-        //   const rankB = b.data.at(0)[1];
-        //   return rankA - rankB;
-        // });
-        // sort by delta
-        // gameDataSets.sort((a, b) => {
-        //   const deltaA = a.delta;
-        //   const deltaB = b.delta;
-        //   return deltaA - deltaB;
-        // });
-        // Apply colors to dataset configurations
+        const colors = generateRainbowColors(gameDataSets.length);
         gameDataSets.forEach((dataset, index) => {
-            dataset.borderColor = colors[index];
-            dataset.backgroundColor = colors[index]; // If you want to set background color as well
+          dataset.borderColor = colors[index];
+          dataset.backgroundColor = colors[index];
         });
+      }
+
+      function drawChart(gameDataSets) {
+        const ctx = document.getElementById("myChart");
+        const sortControl = document.getElementById("sort-by");
+        sortDatasets(gameDataSets, sortControl.value);
 
         window.myChart = new Chart(ctx, {
           type: "line",
@@ -126,6 +128,9 @@
             maintainAspectRatio: false,
             plugins: {
               legend: {
+                labels: {
+                  boxWidth: 15
+                },
                 position: 'bottom', // 'top' | 'left' | 'bottom' | 'right' | 'chartArea'
                 align: 'start',    // 'start' | 'center' | 'end'
                 onHover: (event, item, legend) => {
@@ -168,6 +173,12 @@
             },
         }
         });
+
+        sortControl.addEventListener("change", () => {
+          document.getElementById("legend-tooltip").hidden = true;
+          sortDatasets(window.myChart.data.datasets, sortControl.value);
+          window.myChart.update("none");
+        });
       }
 
       let datasets = getDatasets()
@@ -186,9 +197,20 @@
   <body>
     <main class="page">
       <header class="page-header">
-        <h1>Board Game Rankings: Fall from Grace</h1>
-        <p>Ranking histories of games that have fallen out of the top 100.</p>
+        <div>
+          <h1>Board Game Rankings: Fall from Grace</h1>
+          <p>Ranking histories of games that have fallen out of the top 100.</p>
+        </div>
+        <div class="chart-controls">
+          <label for="sort-by">Sort and color by</label>
+          <select id="sort-by">
+            <option value="firstTop">First top 100 rank</option>
+            <option value="delta">Change from best rank</option>
+            <option value="rank">Current rank</option>
+          </select>
+        </div>
       </header>
+
       <section class="chart-card" aria-label="Board game ranking history">
         <canvas id="myChart"></canvas>
         <div id="legend-tooltip" class="legend-card" role="tooltip" hidden></div>
